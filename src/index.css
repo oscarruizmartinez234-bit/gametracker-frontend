@@ -1,0 +1,41 @@
+:root {
+  /* Paleta de Colores (inspirada en neón y temas gamer) */
+  --bg-dark: #1e1e1e;       /* Fondo principal oscuro */
+  --bg-light: #2c2c2c;      /* Fondo de tarjetas o secciones */
+  --color-text-light: #f4f4f4; /* Color de texto principal */
+  --color-accent: #00bcd4;  /* Cian brillante para acentos e interactividad */
+  --color-secondary: #ff9800; /* Naranja para advertencias o estado */
+  --color-success: #4caf50; /* Verde para completado */
+  --color-error: #f44336;   /* Rojo para errores */
+}
+
+/* Reset y estilos base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--color-text-light);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Estilo para enlaces interactivos */
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: #00e5ff; /* Tono más claro al pasar el mouse */
+}
+
+h1, h2, h3, h4 {
+  margin-bottom: 0.5em;
+  color: var(--color-text-light);
+}

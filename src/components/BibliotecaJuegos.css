@@ -1,0 +1,52 @@
+.biblioteca-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  color: #f0f0f0;
+  text-align: center;
+}
+
+.biblioteca-titulo {
+  color: #00bcd4;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0, 188, 212, 0.3);
+}
+
+.biblioteca-vacia {
+  color: #a0a0a0;
+  font-size: 1.1rem;
+  margin-top: 3rem;
+  opacity: 0.8;
+}
+
+.biblioteca-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+  align-items: stretch;
+  padding: 1rem;
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Estado de carga */
+.cargando {
+  color: #7b61ff;
+  text-align: center;
+  font-size: 1.2rem;
+  margin-top: 3rem;
+}
+
+/* Animación suave al cargar */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
