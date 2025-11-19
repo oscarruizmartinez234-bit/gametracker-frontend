@@ -1,60 +1,112 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useNavigate } from "react-router-dom";
 import "./FormularioResena.css";
 
 function FormularioResena() {
   const navigate = useNavigate();
+  const [resenas, setResenas] = useState([]);
+  const [juegos, setJuegos] = useState([]);
+  const [selectedId, setSelectedId] = useState("");
+  
   const [form, setForm] = useState({
-    juego: "",
+    juegoId: "",
     autor: "",
-    puntuacion: 3,
+    calificacion: 0,
     comentario: "",
   });
-  const [juegos, setJuegos] = useState([]);
 
   useEffect(() => {
-    const cargarJuegos = async () => {
-      try {
-        const res = await api.get("/juegos");
-        setJuegos(res.data);
-      } catch (error) {
-        console.error("Error al cargar juegos:", error);
-      }
-    };
-    cargarJuegos();
+    api.get("/resenas")
+      .then(res => setResenas(res.data))
+      .catch(err => console.error("Error cargando reseñas:", err));
+
+    api.get("/juegos")
+      .then(res => setJuegos(res.data))
+      .catch(err => console.error("Error cargando juegos:", err));
   }, []);
 
+  useEffect(() => {
+    if (!selectedId) return;
+
+    const r = resenas.find(x => x._id === selectedId);
+    if (r) {
+      setForm({
+        juegoId: r.juego?._id || "",
+        autor: r.autor || "",
+        calificacion: r.puntuacion,
+        comentario: r.comentario,
+      });
+    }
+  }, [selectedId, resenas]);
+
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    const { id, value } = e.target;
+    setForm(prev => ({
+      ...prev,
+      [id]: value,
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const data = {
+      juego: form.juegoId,
+      autor: form.autor.trim(),
+      puntuacion: Number(form.calificacion),
+      comentario: form.comentario.trim(),
+    };
+
     try {
-      await api.post("/resenas", form);
-      alert("Reseña agregada correctamente ✅");
+      if (selectedId) {
+        await api.put(`/resenas/${selectedId}`, data);
+        alert("Reseña actualizada ✔️");
+      } else {
+        await api.post("/resenas", data);
+        alert("Reseña creada ✔️");
+      }
+
       navigate("/resenas");
-    } catch (error) {
-      console.error("Error al agregar la reseña:", error);
-      alert("Error al guardar la reseña ❌");
+    } catch (err) {
+      console.error(err);
+      alert("Error al guardar la reseña");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedId) return alert("Selecciona una reseña primero.");
+    if (!window.confirm("¿Seguro que quieres eliminar esta reseña?")) return;
+
+    try {
+      await api.delete(`/resenas/${selectedId}`);
+      alert("Reseña eliminada ❌");
+      navigate("/resenas");
+    } catch (err) {
+      console.error(err);
+      alert("Error al eliminar");
     }
   };
 
   return (
-    <div className="review-container">
-      <h2>📝 Escribir Reseña</h2>
-      <form onSubmit={handleSubmit} className="review-form">
+    <div className="resena-container">
+      <h2>📝 Administrar Reseñas</h2>
+
+      <label>Seleccionar reseña:</label>
+      <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+        <option value="">-- Nueva reseña --</option>
+        {resenas.map(r => (
+          <option key={r._id} value={r._id}>
+            {r.comentario?.slice(0, 30)}...
+          </option>
+        ))}
+      </select>
+
+      <form onSubmit={handleSubmit} className="resena-form">
         <label>Juego:</label>
-        <select
-          name="juego"
-          value={form.juego}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Selecciona un juego</option>
-          {juegos.map((j) => (
+        <select id="juegoId" value={form.juegoId} onChange={handleChange} required>
+          <option value="">-- Selecciona un juego --</option>
+          {juegos.map(j => (
             <option key={j._id} value={j._id}>
               {j.titulo}
             </option>
@@ -64,33 +116,41 @@ function FormularioResena() {
         <label>Autor:</label>
         <input
           type="text"
-          name="autor"
+          id="autor"
           value={form.autor}
           onChange={handleChange}
           required
         />
 
-        <label>Puntuación (1 a 5):</label>
+        <label>Calificación (1-10):</label>
         <input
           type="number"
-          name="puntuacion"
-          value={form.puntuacion}
+          id="calificacion"
+          value={form.calificacion}
           min="1"
-          max="5"
+          max="10"
           onChange={handleChange}
           required
         />
 
         <label>Comentario:</label>
         <textarea
-          name="comentario"
+          id="comentario"
           value={form.comentario}
           onChange={handleChange}
-          placeholder="Escribe tu opinión sobre el juego..."
           rows="4"
-        ></textarea>
+          required
+        />
 
-        <button type="submit">Guardar Reseña</button>
+        <button type="submit">
+          {selectedId ? "Actualizar" : "Crear"}
+        </button>
+
+        {selectedId && (
+          <button type="button" className="btn-delete" onClick={handleDelete}>
+            Eliminar
+          </button>
+        )}
       </form>
     </div>
   );

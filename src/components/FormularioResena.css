@@ -118,3 +118,84 @@ body.light-theme .review-form select {
   background-color: #0057ff;
   color: #fff;
 }
+
+
+
+
+
+/* MODO OSCURO (default) */
+.resena-container {
+  max-width: 450px;
+  margin: auto;
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 12px;
+  color: white;
+}
+
+.resena-form input,
+.resena-form textarea,
+.resena-form select {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: none;
+  background: #2c2c2c;
+  color: white;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #4CAF50;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #45a049;
+}
+
+.btn-delete {
+  background: #d9534f;
+}
+
+.btn-delete:hover {
+  background: #c9302c;
+}
+
+/* MODO CLARO */
+body.light-theme .resena-container {
+  background: #f4f4f4;
+  color: #222;
+}
+
+body.light-theme .resena-form input,
+body.light-theme .resena-form textarea,
+body.light-theme .resena-form select {
+  background: #fff;
+  color: #222;
+  border: 1px solid #ccc;
+}
+
+body.light-theme button {
+  background: #4CAF50;
+  color: white;
+}
+
+body.light-theme button:hover {
+  background: #45a049;
+}
+
+body.light-theme .btn-delete {
+  background: #d9534f;
+}
+
+body.light-theme .btn-delete:hover {
+  background: #c9302c;
+}

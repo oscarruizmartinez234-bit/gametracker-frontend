@@ -108,3 +108,57 @@ button:disabled:hover {
   box-shadow: none !important;
   transform: none !important;
 }
+
+
+
+
+.form-juego {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.form-juego input,
+.form-juego select,
+.form-juego textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  background: #2c2c2c;
+  color: white;
+}
+
+.form-juego textarea {
+  height: 100px;
+  resize: none;
+}
+
+.form-juego .botones {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.form-juego button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #4caf50;
+  color: white;
+  font-weight: bold;
+}
+
+.form-juego button.eliminar {
+  background: #e53935;
+}
+
+.form-juego button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}

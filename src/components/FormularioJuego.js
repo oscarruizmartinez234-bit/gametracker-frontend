@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useNavigate } from "react-router-dom";
 import "./FormularioJuego.css";
 
 function FormularioJuego() {
   const navigate = useNavigate();
+  const [juegos, setJuegos] = useState([]);
+  const [selectedId, setSelectedId] = useState(""); // ID del juego seleccionado
+  const [loading, setLoading] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
   const [form, setForm] = useState({
     titulo: "",
     plataforma: "",
@@ -13,153 +18,169 @@ function FormularioJuego() {
     completado: false,
     portada: "",
   });
-  const [imageError, setImageError] = useState(false);
-  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    
-    setForm(prev => ({
-      ...prev, 
-      [name]: type === "checkbox" ? checked : value
-    }));
-    
-    // Resetear error de imagen cuando se cambia la URL
-    if (name === "portada") {
-      setImageError(false);
+  // ------------------------
+  // Cargar juegos al iniciar
+  // ------------------------
+  useEffect(() => {
+    api.get("/juegos")
+      .then(res => setJuegos(res.data))
+      .catch(err => console.error("Error cargando juegos:", err));
+  }, []);
+
+  // ------------------------
+  // Cuando seleccionan un juego → autollenar
+  // ------------------------
+  useEffect(() => {
+    if (!selectedId) return;
+
+    const juego = juegos.find(j => j._id === selectedId);
+    if (juego) {
+      setForm({
+        titulo: juego.titulo,
+        plataforma: juego.plataforma,
+        genero: juego.genero,
+        horasJugadas: juego.horasJugadas,
+        completado: juego.completado,
+        portada: juego.portada,
+      });
     }
+  }, [selectedId, juegos]);
+
+  // ------------------------
+  // Input handler
+  // ------------------------
+  const handleChange = (e) => {
+    const { name: fieldName, value, type, checked } = e.target;
+
+    setForm(prev => ({
+      ...prev,
+      [fieldName]: type === "checkbox" ? checked : value,
+    }));
+
+    if (fieldName === "portada") setImageError(false);
   };
 
-  const handleImageError = () => {
-    setImageError(true);
-  };
+  const handleImageError = () => setImageError(true);
 
+  // ------------------------
+  // Crear o Editar
+  // ------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
-    // Preparar datos para enviar
-    const juegoData = {
+
+    const data = {
+      ...form,
       titulo: form.titulo.trim(),
       plataforma: form.plataforma.trim(),
       genero: form.genero.trim(),
-      horasJugadas: parseInt(form.horasJugadas) || 0,
+      horasJugadas: Number(form.horasJugadas),
       completado: Boolean(form.completado),
-      portada: form.portada.trim()
+      portada: form.portada.trim(),
     };
 
-    console.log("Enviando datos:", juegoData);
-    
     try {
-      const response = await api.post("/juegos", juegoData);
-      console.log("Respuesta del servidor:", response);
-      alert("Juego agregado correctamente 🎮");
-      navigate("/biblioteca"); // Cambié a biblioteca para ver los resultados
-    } catch (error) {
-      console.error("Error completo:", error);
-      
-      // Mostrar mensaje de error más específico
-      if (error.response) {
-        // El servidor respondió con un código de error
-        console.error("Datos del error:", error.response.data);
-        alert(`Error ${error.response.status}: ${error.response.data.message || "No se pudo agregar el juego"}`);
-      } else if (error.request) {
-        // La petición fue hecha pero no se recibió respuesta
-        console.error("No se recibió respuesta:", error.request);
-        alert("Error de conexión: No se pudo contactar al servidor");
+      if (selectedId) {
+        // EDITAR
+        await api.put(`/juegos/${selectedId}`, data);
+        alert("Juego actualizado ✔️");
       } else {
-        // Algo pasó al configurar la petición
-        console.error("Error:", error.message);
-        alert("Error: " + error.message);
+        // CREAR
+        await api.post(`/juegos`, data);
+        alert("Juego creado ✔️");
       }
+
+      navigate("/biblioteca");
+    } catch (error) {
+      alert("Error al guardar el juego");
+      console.error(error);
     } finally {
       setLoading(false);
     }
   };
 
+  // ------------------------
+  // Eliminar juego
+  // ------------------------
+  const handleDelete = async () => {
+    if (!selectedId) return alert("Selecciona un juego primero.");
+
+    if (!window.confirm("¿Seguro que quieres eliminar este juego?")) return;
+
+    try {
+      await api.delete(`/juegos/${selectedId}`);
+      alert("Juego eliminado ❌");
+      navigate("/biblioteca");
+    } catch (err) {
+      alert("Error al eliminar");
+      console.error(err);
+    }
+  };
+
   return (
     <div className="form-container">
-      <h2>➕ Agregar Juego</h2>
+      <h2>🎮 Administrar Juegos</h2>
+
+      {/* Selector */}
+      <label>Seleccionar juego:</label>
+      <select
+        value={selectedId}
+        onChange={(e) => setSelectedId(e.target.value)}
+      >
+        <option value="">-- Nuevo juego --</option>
+        {juegos.map(j => (
+          <option key={j._id} value={j._id}>
+            {j.titulo}
+          </option>
+        ))}
+      </select>
+
       <form onSubmit={handleSubmit} className="game-form">
         <label>Título:</label>
-        <input
-          type="text"
-          name="titulo"
-          value={form.titulo}
-          onChange={handleChange}
-          required
-        />
+        <input name="titulo" value={form.titulo} onChange={handleChange} required />
 
         <label>Plataforma:</label>
-        <input
-          type="text"
-          name="plataforma"
-          value={form.plataforma}
-          onChange={handleChange}
-          required
-        />
+        <input name="plataforma" value={form.plataforma} onChange={handleChange} required />
 
         <label>Género:</label>
-        <input
-          type="text"
-          name="genero"
-          value={form.genero}
-          onChange={handleChange}
-          placeholder="Ej: Acción, Aventura, RPG..."
-        />
+        <input name="genero" value={form.genero} onChange={handleChange} />
 
         <label>Horas jugadas:</label>
-        <input
-          type="number"
-          name="horasJugadas"
-          value={form.horasJugadas}
-          onChange={handleChange}
-          min="0"
-          step="1"
-        />
+        <input type="number" name="horasJugadas" value={form.horasJugadas} onChange={handleChange} />
 
         <label className="checkbox-label">
-          <input
-            type="checkbox"
-            name="completado"
-            checked={form.completado}
-            onChange={handleChange}
-          />
-          ¿Completado?
+          <input type="checkbox" name="completado" checked={form.completado} onChange={handleChange} />
+          Completado
         </label>
 
-        <label>URL de portada (opcional):</label>
-        <input
-          type="url"
-          name="portada"
-          value={form.portada}
-          onChange={handleChange}
-          placeholder="https://ejemplo.com/imagen.jpg"
-        />
+        <label>Portada (URL):</label>
+        <input name="portada" value={form.portada} onChange={handleChange} />
 
-        {/* Previsualización de la imagen */}
         {form.portada && (
           <div className="image-preview">
-            <p>Vista previa de la portada:</p>
             {imageError ? (
-              <div className="image-error">
-                ❌ No se puede cargar la imagen. Verifica la URL.
-              </div>
+              <div className="image-error">Error cargando imagen</div>
             ) : (
-              <img 
-                src={form.portada} 
-                alt="Vista previa de la portada"
+              <img
+                src={form.portada}
+                alt="preview"
                 onError={handleImageError}
-                onLoad={() => setImageError(false)}
-                style={{ maxWidth: "200px", maxHeight: "200px" }}
+                style={{ maxWidth: "200px" }}
               />
             )}
           </div>
         )}
 
         <button type="submit" disabled={loading}>
-          {loading ? "Guardando..." : "Guardar"}
+          {selectedId ? "Actualizar" : "Crear"}
         </button>
+
+        {selectedId && (
+          <button type="button" className="btn-delete" onClick={handleDelete}>
+            Eliminar
+          </button>
+        )}
       </form>
     </div>
   );
